@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>🤖 Помощник: Видеонаблюдение РТК</title>
+
+  <!-- PWA: манифест -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e3a8a">
+
+  <!-- iOS: делает страницу "приложением" при добавлении на экран Домой -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ВидеоРТК">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f7fa;color:#1a1a2e;height:100vh;display:flex;flex-direction:column}header{background:linear-gradient(135deg,#1e3a8a,#0f172a);color:#fff;padding:calc(1rem + env(safe-area-inset-top)) 1.5rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,.1)}header h1{font-size:1.25rem;font-weight:600}header p{font-size:.875rem;opacity:.9;margin-top:.25rem}#chat-container{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.75rem;max-width:900px;margin:0 auto;width:100%}.message{max-width:85%;padding:.875rem 1rem;border-radius:1rem;line-height:1.5;animation:fadeIn .2s ease;white-space:pre-wrap}@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.bot{align-self:flex-start;background:#fff;border:1px solid #e2e8f0;border-bottom-left-radius:.25rem;box-shadow:0 1px 3px rgba(0,0,0,.05)}.user{align-self:flex-end;background:#2563eb;color:#fff;border-bottom-right-radius:.25rem}.message strong{color:#1e40af}.bot strong{color:#1e3a8a}.example-phrase{display:inline-block;background:#fef3c7;border-left:3px solid #f59e0b;padding:.25rem .75rem;margin:.25rem 0;border-radius:.25rem;font-family:'Courier New',monospace;font-size:.9rem;color:#92400e}.source{display:block;margin-top:.5rem;font-size:.8rem;color:#64748b;border-top:1px dashed #cbd5e1;padding-top:.5rem}.source a{color:#2563eb;text-decoration:none}.source a:hover{text-decoration:underline}.typing{display:flex;gap:4px;padding:.5rem 1rem;color:#64748b;font-size:.875rem}.typing span{width:6px;height:6px;background:#94a3b8;border-radius:50%;animation:bounce 1.4s infinite ease-in-out}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}@keyframes bounce{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}#input-area{padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e2e8f0;max-width:900px;margin:0 auto;width:100%}#chat-form{display:flex;gap:.5rem}#user-input{flex:1;padding:.75rem 1rem;border:1px solid #cbd5e1;border-radius:2rem;font-size:1rem;outline:none}#user-input:focus{border-color:#2563eb}#send-btn{background:#2563eb;color:#fff;border:none;border-radius:2rem;padding:.75rem 1.5rem;font-weight:500;cursor:pointer}#send-btn:hover{background:#1d4ed8}#send-btn:disabled{background:#94a3b8;cursor:not-allowed}.topics-grid{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem;padding:0 .25rem}.topic-btn{background:#fff;border:1px solid #cbd5e1;padding:.5rem .75rem;border-radius:1.5rem;font-size:.8rem;cursor:pointer;transition:all .2s;color:#334155}.topic-btn:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}.topic-btn:active{background:#e2e8f0;transform:scale(.98)}.dify-link{display:block;text-align:center;margin:.5rem 1rem;padding:.75rem;background:#10b981;color:#fff;border-radius:.75rem;text-decoration:none;font-weight:500;font-size:.9rem}.dify-link:hover{background:#059669}table{width:100%;border-collapse:collapse;margin:.5rem 0;font-size:.9rem}th,td{padding:.5rem;border:1px solid #e2e8f0;text-align:left}th{background:#f1f5f9;font-weight:600}@media(max-width:600px){.message{max-width:95%}header h1{font-size:1.1rem}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🤖 Помощник по видеонаблюдению</h1>
+    <p>База знаний: help.camera.rt.ru + документы • Офлайн-поиск</p>
+  </header>
+  
+  <div id="chat-container">
+    <div class="message bot">Привет! Я помогу с вопросами по видеонаблюдению Ростелеком для бизнеса.<br><br><strong>Выберите тему кнопкой ниже или напишите свой вопрос:</strong><br>• Сколько стоит хранение 30 суток?<br>• Как подключить камеру самостоятельно?<br>• Тарифы для ПВЗ?</div>
+  </div>
+  
+  <div id="input-area">
+    <form id="chat-form"><input type="text" id="user-input" placeholder="Введите вопрос..." autocomplete="off" autofocus><button type="submit" id="send-btn">Отправить</button></form>
+    <div class="topics-grid">
+      <button class="topic-btn" data-query="Тарифы на хранение">💰 Тарифы</button>
+      <button class="topic-btn" data-query="Тарифы для ПВЗ 30 60 90 суток">🏪 ПВЗ</button>
+      <button class="topic-btn" data-query="Самоподключение камер инструкция">🔌 Самоподключение</button>
+      <button class="topic-btn" data-query="Модули видеоаналитики">🤖 Аналитика</button>
+      <button class="topic-btn" data-query="Камера 8232 характеристики">📷 Камера 8232</button>
+      <button class="topic-btn" data-query="Камера 1230 IPC-HDW1230SP">📷 Камера 1230</button>
+      <button class="topic-btn" data-query="PoE инжектор коммутатор">🔌 PoE</button>
+      <button class="topic-btn" data-query="Проброс портов для камер">🔧 Порты</button>
+      <button class="topic-btn" data-query="Не работает видео чёрный экран ЛК">🖥️ Ошибки</button>
+      <button class="topic-btn" data-query="Отвязка камеры серийный номер">🔓 Отвязка</button>
+      <button class="topic-btn" data-query="Техподдержка контакты">📞 Поддержка</button>
+      <button class="topic-btn" data-query="Скачать приложение iOS Android">📱 Приложение</button>
+    </div>
+    <a href="https://max.ru/helpmontage_rtk_cod_bot" target="_blank" class="dify-link">🤖 ДЭФИР бот (сложные вопросы)</a>
+  </div>
+
+  <script>
+    const knowledgeBase = [
+      {
+        id: 1, title: "Самоподключение камер — полное руководство",
+        keywords: ["самоподключение", "самостоятельно", "подключить камеру", "wi-fi", "ethernet", "rtsp", "инструкция", "qr-код", "серийный номер"],
+        content: "📱 САМОПОДКЛЮЧЕНИЕ КАМЕР\n\nЧто такое самоподключение?\nКлиент самостоятельно подключает камеры к облачной платформе Ростелекома — без выезда инсталлятора. Менеджер консультирует: помогает выбрать способ подключения, объясняет шаги и решает ошибки.\n\n3 СПОСОБА ПОДКЛЮЧЕНИЯ:\n\n1. Wi-Fi подключение (3–5 мин)\nКогда: камера Ростелекома, есть Wi-Fi сеть\nТребования:\n• Wi-Fi с паролем (WPA/WPA2)\n• Камера включена в питание\n• Смартфон рядом с камерой\n\nШаги:\n1. Нажать «+» в разделе «Мои камеры» → «Продолжить»\n2. Выбрать способ → «Wi-Fi»\n3. Ввести логин/пароль Wi-Fi\n4. Показать QR-код в объектив камеры с ~20 см\n5. Дождаться подтверждения ✅\n\nПримеры фраз для клиента:\n<span class="example-phrase\">«Нажмите плюс в разделе Мои камеры»</span>\n<span class="example-phrase\">«Покажите QR-код в объектив камеры»</span>\n<span class="example-phrase\">«Дождитесь синего индикатора»</span>\n\n2. Ethernet (кабель) подключение (3–5 мин)\nКогда: камера Ростелекома, подключение кабелем\nТребования:\n• Ethernet-кабель (до 100 м)\n• PoE-инжектор или PoE-свитч\n• Серийный номер с корпуса/упаковки\n\nШаги:\n1. Подключить камеру к питанию и Ethernet (через PoE)\n2. Нажать «+» в разделе «Мои камеры»\n3. Выбрать «Ethernet»\n4. Ввести серийный номер камеры\n5. Нажать «Продолжить» ✅\n\nПримеры фраз:\n<span class="example-phrase\">«Введите серийный номер с корпуса камеры»</span>\n<span class="example-phrase\">«Подключите через PoE-инжектор»</span>\n\n3. RTSP-камера (сторонняя) (15–30 мин)\nКогда: сторонняя камера с RTSP + белый IP\nТребования:\n• Протокол RTSP (только цифровые, не аналог)\n• Видео: H.264 или H.265\n• Статический «белый» IP роутера\n• Нужен проброс портов\n\nПошагово:\nШаг 0: Узнать IP камеры и порт\n— Через роутер: 192.168.0.1 → DHCP → Клиенты\n— Через программу: SADP (Hikvision), ConfigTool (Dahua)\n\nШаг 1: Закрепить IP в роутере\nDHCP → Резервирование адресов → найти камеру → сохранить\n\nШаг 2: Проброс портов\nВиртуальные серверы → Добавить:\n• Внешний порт: 8080\n• Внутренний порт: 80 или 554\n• IP камеры: 192.168.0.105\n• Протокол: TCP или ALL\n\nШаг 3: Проверить доступ\nОтключить Wi-Fi на телефоне → 2ip.ru → записать IP\nВ браузере: БЕЛЫЙ_IP:8080 → открылась? ✅\n\nШаг 4: Добавить в ЛК/App\nRTSP-ссылка: rtsp://логин:пароль@БЕЛЫЙ_IP:554/Streaming/Channels/101\n\nПримеры фраз:\n<span class="example-phrase\">«Зайдите в роутер 192.168.0.1»</span>\n<span class="example-phrase\">«Найдите DHCP → Резервирование адресов»</span>\n<span class="example-phrase\">«Внешний порт 8080, внутренний 80»</span>\n<span class="example-phrase\">«Вставьте rtsp://admin:12345@85.123.45.67:8080/stream»</span>\n\nСБРОС НАСТРОЕК (RESET)\nКогда нужен:\n• Сбой ПО камеры\n• Переподключить к другой Wi-Fi\n• Камера не добавляется\n\nКак сделать:\n1. Отключить камеру от питания\n2. Нажать и удерживать кнопку RESET\n3. Удерживая RESET — подключить питание\n4. Держать 10 секунд\n5. Отпустить → дождаться перезагрузки\n\nТехнические требования:\nКамеры Ростелекома:\n✅ Специальная прошивка\n✅ Wi-Fi + Ethernet\n✅ QR-код для быстрой настройки\n\nСторонние RTSP-камеры:\n✅ Протокол RTSP\n✅ H.264 или H.265\n✅ Аудио: AAC или G.711\n✅ IPv4 (статический белый IP)\n⚠️ Аналоговые камеры не поддерживаются\n\nПоддержка:\n📞 8 800 301-25-46\n✉️ support@camera.rt.ru\n🌐 help.camera.rt.ru",
+        source: "https://help.camera.rt.ru/self-installation/", tags: ["самоподключение", "инструкция", "wi-fi", "ethernet", "rtsp"]
+      },
+      {
+        id: 2, title: "Камера 8232 — характеристики",
+        keywords: ["8232", "камера 8232", "компактная", "внутренняя", "wi-fi", "микрофон", "сирена", "характеристики"],
+        content: "📷 Камера 8232 — компактная внутренняя IP-камера\n\n🔹 Разрешение: 2 Мп (1920×1080 Full HD)\n🔹 Матрица: CMOS 1/2.9\", фиксированный фокус 2.8 мм\n🔹 Угол обзора: 110° по горизонтали\n🔹 ИК-подсветка: до 10 м, режим День/Ночь (ICR)\n🔹 Кодеки: H.264 / H.265 / H.265+\n🔹 Протоколы: ONVIF, RTSP, TCP/IP, UDP, HTTP\n🔹 Связь: Wi-Fi + проводной Ethernet (RJ-45)\n🔹 Аудио: встроенный микрофон + динамик (двусторонняя связь)\n🔹 Датчики: детектор движения, сирена, AGC, BLC, DNR\n🔹 Хранилище: microSD до 128 ГБ (локальная запись)\n🔹 Питание: 5 В, microUSB, без PoE\n🔹 Корпус: пластик, белый, 77×42×125 мм, 140 г\n🔹 Температура: -10°С … +40°С (только помещение)\n🔹 Гарантия: 2 года, Китай",
+        source: "https://help.camera.rt.ru/equipment/8232/", tags: ["оборудование", "камеры", "8232"]
+      },
+      {
+        id: 3, title: "Камера 1230 (IPC-HDW1230SP v3) — характеристики",
+        keywords: ["1230", "камера 1230", "купольная", "уличная", "ip67", "poe", "dahua", "ipc-hdw1230sp", "характеристики"],
+        content: "📷 Камера 1230 (IPC-HDW1230SP v3) — уличная купольная IP-камера\n\n🔹 Разрешение: 2 Мп (1920×1080 Full HD)\n🔹 Матрица: CMOS 1/2.9\", прогрессивная развертка, фиксированный объектив 2.8 мм, диафрагма F2.0\n🔹 Угол обзора: 102° по горизонтали\n🔹 ИК-подсветка: до 30 м, смарт-ИК (Smart IR), ICR-фильтр День/Ночь\n🔹 Кодеки: H.264 / H.265, битрейт 256–8000 Кбит/с, частота 25 к/с@1080p\n🔹 Протоколы: ONVIF (S/G/T), RTSP, TCP/IP, UDP, HTTP, NTP, API\n🔹 Связь: проводной Ethernet 10/100 Мбит/с (RJ-45), PoE (802.3af)\n🔹 Защита: IP67 (пыль/влага), металлический корпус, рабочий диапазон -40°С…+60°С, влажность ≤95%\n🔹 Датчики: детектор движения, WDR, 3D DNR, BLC, AGC, HLC, баланс белого\n🔹 Аудио: встроенный микрофон, сжатие G.711\n🔹 Хранилище: microSD/SDHC/SDXC до 256 ГБ, поддержка NAS (NFS)\n🔹 Питание: 12 В ±10% или PoE (802.3af)\n🔹 Корпус: металл+пластик, белый, 113×113×120 мм, 460 г, регулировка по 3 осям\n🔹 Гарантия: 2 года, Китай",
+        source: "https://help.camera.rt.ru/equipment/1230/", tags: ["оборудование", "камеры", "1230", "dahua"]
+      },
+      {
+        id: 4, title: "PoE-инжектор и коммутаторы — характеристики",
+        keywords: ["poe", "инжектор", "коммутатор", "питание", "2665130386", "100 мбит", "lan"],
+        content: "🔌 PoE-инжектор (арт. 2665130386) — для питания камер по Ethernet\n\n🔹 Скорость Ethernet: 100 Мбит/с (Fast Ethernet)\n🔹 Порты: 1×LAN (вход), 1×PoE-выход (питание + данные)\n🔹 Поддержка стандарта: PoE (802.3af)\n🔹 Питание камеры: до 15.4 Вт на порт (тип. для камер 2 Мп)\n🔹 Рабочая температура: -10°С … +40°С (для помещений)\n🔹 Корпус: пластик, чёрный, компактный, 1 шт. в упаковке\n🔹 Гарантия: 2 года, Китай\n🔹 Применение: подключение одной камеры к сети с поддержкой питания по витой паре, если роутер/коммутатор не поддерживает PoE.\n\n📦 Коммутатор для видеокамер (в рассрочку 773 ₽/мес):\n• Поддержка PoE на всех портах (для подключения нескольких камер)\n• Гигабитные порты для стабильной передачи видео высокой чёткости\n• Монтаж в стойку или на стену, металлический корпус.\n💡 Важно: для уличных камер с питанием через кабель используйте инжектор/коммутатор внутри помещения, кабель прокладывайте в гофре.",
+        source: "https://help.camera.rt.ru/pricing/addons/", tags: ["оборудование", "poe", "инжектор", "коммутатор"]
+      },
+      {
+        id: 10, title: "Тарифы на хранение видео (за 1 камеру/мес, с НДС)",
+        keywords: ["тариф", "цена", "стоимость", "хранение", "сутки", "сколько стоит", "прайс"],
+        content: "Срок хранения | Закладки | Цена/мес (с НДС)\n─────────────────────────────\nБез хранения | — | 205 ₽\n3 суток | 5 часов | 305 ₽\n7 суток | 10 часов | 458 ₽\n14 суток | 20 часов | 610 ₽\n30 суток | 20 часов | 915 ₽\n45 суток | 20 часов | 1 373 ₽\n60 суток | 20 часов | 1 830 ₽\n90 суток | 20 часов | 2 745 ₽\n180 суток | 20 часов | 5 490 ₽\n\nТарификация посуточная. Изменить тариф можно в ЛК в любой день.",
+        source: "https://help.camera.rt.ru/pricing/", tags: ["тарифы", "хранение"]
+      },
+      {
+        id: 11, title: "Тарифы для ПВЗ маркетплейсов (таблица)",
+        keywords: ["пвз", "маркетплейс", "тариф", "30 суток", "60 суток", "90 суток", "ретрансляция", "ецхд", "таблица", "wildberries", "ozon", "пункт выдачи"],
+        content: "📋 ТАРИФЫ ДЛЯ ПВЗ (непрерывная запись, 512 Кбит/с)\n\nНОВЫЕ ТАРИФЫ:\n| Срок хранения | Цена/мес (с НДС) |\n|---------------|------------------|\n| 30 суток | 250 ₽ |\n| 60 суток | 390 ₽ |\n\nСТАРЫЕ ТАРИФЫ (90 суток):\n| Битрейт | Цена/мес (с НДС) |\n|---------|------------------|\n| 0,5 Мбит/с | 560 ₽ |\n| 1 Мбит/с | 763 ₽ |\n| 1,5 Мбит/с | 966 ₽ |\n| 2 Мбит/с | 1 271 ₽ |\n\nДополнительно:\n| Услуга | Цена |\n|--------|------|\n| Ретрансляция в ЕЦХД (1 поток) | 600 ₽/мес |\n\nДоговор от 12 мес. Камеры можно взять в рассрочку от 682 ₽/мес.",
+        source: "https://help.camera.rt.ru/pvz/", tags: ["пвз", "тарифы", "таблица"]
+      },
+      {
+        id: 20, title: "Модули видеоаналитики (цены за 1 камеру/мес, с НДС)",
+        keywords: ["аналитика", "модуль", "распознавание", "лица", "грз", "очередь", "посетители", "цена"],
+        content: "| Модуль | Цена/мес |\n|--------|----------|\n| Подсчёт посетителей | 3 514 ₽ |\n| Длина очереди | 3 514 ₽ |\n| Распознавание лиц (пол/возраст/маски) | 4 880 ₽ |\n| ГРЗ до 30 км/ч | 2 928 ₽ |\n| ГРЗ до 180 км/ч | 3 538 ₽ |\n| Оставленные предметы | 3 456 ₽ |\n| Активность персонала | 3 312 ₽ |\n| Мониторинг ТКО | 1 745 ₽ |\n| Классификация предметов | 3 312 ₽ |\n| Тепловые карты | 960 ₽ |\n| Номера авто (картотека) | 3 600 ₽ |\n| Медицинские маски | 900 ₽ |\n| Подсчёт трафика (Light) | 3 312 ₽ |\n| Подсчёт трафика (трекинг) | 4 464 ₽ |\n| Типы ТС (легковой/грузовой/общественный) | 3 000 ₽ |\n\nСкидки при подключении 10+ и 30+ модулей.",
+        source: "https://help.camera.rt.ru/analytics/", tags: ["аналитика", "тарифы"]
+      },
+      {
+        id: 42, title: "Не отображается видео в Личном кабинете — решение",
+        keywords: ["чёрный экран", "не грузится", "нет видео", "ошибка", "не работает видео", "кодек", "в лк", "веб", "браузер", "личном кабинете", "лк", "черный экран", "не работает", "видео", "проблема"],
+        content: "🔧 Не отображается видео в ЛК — пошаговое решение:\n\n1. Проверьте кодек камеры\n• В настройках камеры должен быть включён кодек H.264 (не H.265/HEVC)\n• Битрейт: 2–4 Мбит/с для 1080p, частота 25 к/с\n\n2. Проверьте окружение VMS\n• Убедитесь, что VMS и camera.rt.ru в одном окружении:\n  Выполните команду: cat /etc/videoserver-rtk/ag-cfg.json\n  В ответе найдите поле \"env\" или \"environment\":\n  - Если значение \"prod\" — это продакшн-окружение (camera.rt.ru)\n  - Если \"test\" / \"stage\" / \"dev\" — это тестовое окружение (test.camera.rt.ru)\n  • Окружения должны совпадать. Если нет — обратитесь в техподдержку для переноса камеры в нужное окружение.\n\n3. Проверьте доступность камеры\n• Камера должна быть онлайн и пинговаться из сети Ростелеком\n• Порт 554 (RTSP) и 80 (веб) должны быть открыты для платформы\n• Проверьте логин/пароль от камеры в ЛК: «Камеры» → настройки → учётные данные\n\n4. Браузер и поток\n• Используйте Chrome или Edge (поддержка WebRTC)\n• В плеере переключите поток с LQ на HQ\n• Очистите кэш браузера или откройте в режиме инкогнито\n• Отключите расширения, блокирующие видео (AdBlock, uBlock)\n\n5. Перезагрузка\n• Перезагрузите камеру: отключите питание → пауза 10 сек → включите\n• Перезайдите в ЛК: camera.rt.ru → «Камеры» → обновите статус страницы (F5)\n\n📞 Если не помогло — обратитесь в поддержку с логами камеры и скриншотом ошибки: 8 800 301 2546",
+        source: "https://help.camera.rt.ru/vms/troubleshooting/", tags: ["проблемы", "лк", "видео", "чёрный экран", "ошибки"]
+      },
+      {
+        id: 43, title: "Отвязка камеры по серийному номеру",
+        keywords: ["отвязать", "серийный номер", "снять", "удалить", "привязка", "дэфир", "бот", "max.ru"],
+        content: "🔓 Как отвязать камеру по серийному номеру:\n\nДля отвязки камеры, привязанной к другому аккаунту, обратитесь в ДЭФИР бот:\n👉 https://max.ru/helpmontage_rtk_cod_bot\n\nВ боте укажите:\n• Серийный номер камеры (на корпусе или в ЛК)\n• Причину отвязки (продажа, замена, ошибка привязки)\n• Подтверждение права собственности (фото чека/договора, если требуется)\n\nОбработка запроса: 1–3 рабочих дня. После отвязки камеру можно добавить в новый аккаунт через ЛК.",
+        source: "https://max.ru/helpmontage_rtk_cod_bot", tags: ["поддержка", "отвязка", "серийный номер", "дэфир"]
+      },
+      {
+        id: 61, title: "Скачать мобильное приложение «Видеонаблюдение»",
+        keywords: ["приложение", "мобильное", "скачать", "ios", "android", "google play", "app store", "ссылка"],
+        content: "📱 Android (Google Play):\nОткрыть в Google Play: https://play.google.com/store/apps/details?id=ru.rt.vms\n\n🍏 iOS (App Store):\nОткрыть в App Store: https://apps.apple.com/ru/app/ростелеком-видеонаблюдение\n\n💻 Веб-интерфейс:\ncamera.rt.ru — работает в Chrome, Edge, Safari, Firefox.\n\n💡 Приложение бесплатное, требует авторизации в аккаунте Ростелеком Бизнес. Поддерживает push-уведомления, просмотр в реальном времени и доступ к архиву.",
+        source: "https://help.camera.rt.ru/mobile/", tags: ["приложение", "мобильное", "скачать", "ссылки"]
+      },
+      {
+        id: 62, title: "Техподдержка 24/7",
+        keywords: ["поддержка", "помощь", "проблема", "связаться", "телефон", "чат", "инженер"],
+        content: "📞 8 800 301 2546 (бесплатно по РФ, круглосуточно)\n✉️ support@camera.rt.ru\n💬 Чат в Личном кабинете: панель → «Технический вопрос»\n🔧 Возможен выезд инженера на объект для решения проблем на месте.\n🤖 Для сложных вопросов по отвязке камер, интеграциям и API — используйте ДЭФИР бот: max.ru/helpmontage_rtk_cod_bot",
+        source: "https://help.camera.rt.ru/", tags: ["поддержка", "контакты"]
+      },
+      {
+        id: 99, title: "Не нашли ответ?",
+        keywords: ["не понял", "другой вопрос", "не работает", "помогите", "не знаю"],
+        content: "К сожалению, я не нашёл точного ответа. Попробуйте:\n• Переформулировать вопрос короче: «тариф 30 суток» вместо «сколько стоит если хранить месяц»\n• Использовать ключевые слова: 8232, 1230, VMS, RTSP, ПВЗ, ГРЗ, аналитика, ТКО, ФСТЭК, битрейт, IP66, PoE, инжектор, смс, ецхд, отвязка, серийный номер, ДЭФИР, макс ру.\n• Обратиться в техподдержку: 📞 8 800 301 2546 или чат в ЛК.\n• Для сложных запросов — ДЭФИР бот: 🤖 max.ru/helpmontage_rtk_cod_bot",
+        source: null, tags: ["помощь", "резерв"]
+      }
+    ];
+
+    function findAnswer(query) {
+      const queryLower = query.toLowerCase().trim();
+      
+      const buttonQueries = {
+        'тарифы на хранение': 10,
+        'тарифы для пвз 30 60 90 суток': 11,
+        'самоподключение камер инструкция': 1,
+        'модули видеоаналитики': 20,
+        'камера 8232 характеристики': 2,
+        'камера 1230 ipc-hdw1230sp': 3,
+        'poe инжектор коммутатор': 4,
+        'проброс портов для камер': 41,
+        'не работает видео чёрный экран лк': 42,
+        'отвязка камеры серийный номер': 43,
+        'техподдержка контакты': 62,
+        'скачать приложение ios android': 61
+      };
+      
+      for (const [btnQuery, id] of Object.entries(buttonQueries)) {
+        if (queryLower.includes(btnQuery) || btnQuery.includes(queryLower)) {
+          return knowledgeBase.find(k => k.id === id) || knowledgeBase.find(k => k.id === 99);
+        }
+      }
+      
+      const queryWords = queryLower.split(/\s+/).filter(w => w.length > 2);
+      let bestMatch = null;
+      let bestScore = 0;
+      
+      for (const item of knowledgeBase) {
+        let score = 0;
+        const allText = (item.title + ' ' + item.keywords.join(' ') + ' ' + item.content).toLowerCase();
+        
+        for (const word of queryWords) {
+          if (allText.includes(word)) {
+            score += 1;
+            if (item.title.toLowerCase().includes(word)) score += 2;
+            if (item.keywords.some(k => k.toLowerCase().includes(word))) score += 1.5;
+          }
+        }
+        
+        if (score > bestScore) {
+          bestScore = score;
+          bestMatch = item;
+        }
+      }
+      
+      if (bestMatch && bestScore > 0) {
+        return bestMatch;
+      }
+      
+      return knowledgeBase.find(k => k.id === 99);
+    }
+
+    const chatContainer = document.getElementById('chat-container');
+    const chatForm = document.getElementById('chat-form');
+    const userInput = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+    const topicBtns = document.querySelectorAll('.topic-btn');
+
+    function addMessage(text, isUser = false) {
+      const msg = document.createElement('div');
+      msg.className = `message ${isUser ? 'user' : 'bot'}`;
+      msg.innerHTML = text.replace(/\n/g, '<br>');
+      chatContainer.appendChild(msg);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function showTyping() {
+      const typing = document.createElement('div');
+      typing.className = 'typing bot';
+      typing.id = 'typing-indicator';
+      typing.innerHTML = '<span></span><span></span><span></span>';
+      chatContainer.appendChild(typing);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function hideTyping() {
+      const typing = document.getElementById('typing-indicator');
+      if (typing) typing.remove();
+    }
+
+    function handleUserMessage(text) {
+      addMessage(text, true);
+      userInput.value = '';
+      sendBtn.disabled = true;
+      showTyping();
+      setTimeout(() => {
+        hideTyping();
+        const answer = findAnswer(text);
+        let response = answer.content;
+        if (answer.source && answer.source.startsWith('http')) {
+          response += `<span class="source">Источник: <a href="${answer.source}" target="_blank">${answer.source.replace('https://', '').replace('http://', '')}</a></span>`;
+        }
+        addMessage(response);
+        sendBtn.disabled = false;
+        userInput.focus();
+      }, 500 + Math.random() * 500);
+    }
+
+    topicBtns.forEach(btn => {
+      btn.addEventListener('click', () => handleUserMessage(btn.dataset.query));
+    });
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (text) handleUserMessage(text);
+    });
+
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      userInput.focus();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
