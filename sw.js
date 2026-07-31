@@ -1,12 +1,11 @@
-const CACHE_NAME = 'video-rtk-assistant-v1';
+const CACHE_NAME = 'video-rtk-assistant-v2';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './icon-maskable-512.png',
-  'https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js'
+  './icon-maskable-512.png'
 ];
 
 // Установка: кэшируем всё, что нужно для офлайн-работы
